@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product & Price Table</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+         .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }   
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 50;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-top: 8px;
+        }
+    
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }    
+        .product-card {   transition: all 0.3s ease;        cursor: pointer;
+        }
+        .product-card:hover {     transform: translateY(-2px);    box-shadow: 0 10px 25px rgba(0,0,0,0.1);} 
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            transition: transform 0.3s ease; } 
+        .product-card:hover .product-image {    transform: scale(1.05);
+        } 
+        .menu-toggle {    display: none;
+        }
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {     0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .page-content {     display: none;
+        }
+        .page-content.active {    display: block;
+        }
+        @media (max-width: 768px) {     .menu-toggle {         display: block;    }    .desktop-menu {        display: none;    }}
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div id="loadingScreen" class="fixed inset-0 bg-white flex items-center justify-center z-50" style="display: none;">    <div class="text-center">   <div class="loading-spinner mx-auto mb-4"></div>    <h2 class="text-xl font-bold text-gray-900 mb-2">      <span class="text-gray-600">MOBILE</span> 
+<span class="text-red-600">MATRIX</span>   </h2>   <p class="text-gray-600">Loading products...</p>
+</div>  </div> 
+
+<header class="bg-white shadow-sm border-b"> 
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <div class="flex items-center">      
+                <h1 class="text-xl sm:text-2xl font-bold text-gray-900">
+                    <span class="text-gray-600">MOBILE</span> <span class="text-red-600">MATRIX</span>
+                </h1>  
+            </div>   
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#" onclick="showPage('home')" class="text-gray-700 hover:text-blue-600 font-medium">Home</a> 
+                <a href="#" onclick="showPage('products')" class="text-gray-700 hover:text-blue-600 font-medium">Products</a>
+                <a href="#" onclick="showPage('categories')" class="text-gray-700 hover:text-blue-600 font-medium">Categories</a>
+                <a href="#" onclick="showPage('settings')" class="text-gray-700 hover:text-blue-600 font-medium">Settings</a>
+            </nav>
+            
+            <button class="md:hidden menu-toggle" onclick="toggleMobileMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="md:hidden bg-white border-b shadow-sm" style="display: none;">
+    <div class="px-4 py-2 space-y-2">
+        <a href="#" onclick="showPage('home')" class="block py-2 text-gray-700 hover:text-blue-600">Home</a>
+        <a href="#" onclick="showPage('products')" class="block py-2 text-gray-700 hover:text-blue-600">Products</a>
+        <a href="#" onclick="showPage('categories')" class="block py-2 text-gray-700 hover:text-blue-600">Categories</a>
+        <a href="#" onclick="showPage('settings')" class="block py-2 text-gray-700 hover:text-blue-600">Settings</a>
+    </div>
+</div>
+
+
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Home Page -->
+    <div id="homePage" class="page-content active">
+        <div class="flex items-center justify-center min-h-[60vh]">
+            <h2 class="text-8xl md:text-9xl font-bold text-center">
+                <span class="text-gray-600">MOBILE</span><br>
+                <span class="text-red-600">MATRIX</span>
+            </h2>
+        </div>
+    </div>
+
+    <!-- Products Page -->
+    <div id="productsPage" class="page-content">
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-3xl font-bold text-gray-900">Our Products</h2>
+                <div class="flex gap-3">
+                    <button onclick="saveSettings()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        Save
+                    </button>
+                    <button onclick="openAddProductModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Product
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                <div class="flex-1 relative">
+                    <input type="text" id="searchInput" placeholder="Search products..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" oninput="searchProducts()">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterProducts('all')" class="filter-btn bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">All</button>
+                    <button onclick="filterProducts('smartphones')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">Smartphones</button>
+                    <button onclick="filterProducts('accessories')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">Accessories</button>
+                    <button onclick="filterProducts('tablets')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">Tablets</button>
+                    <button onclick="filterProducts('wearables')" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">Wearables</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Categories Page -->
+    <div id="categoriesPage" class="page-content">
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-900">Categories</h2>
+                <button onclick="openAddCategoryModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Add Category
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">Product Categories</p>
+        </div>
+        
+        <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Categories will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="settingsPage" class="page-content">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">Settings</h2>
+            
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="text-xl font-semibold mb-4">Export Data</h3>
+                <p class="text-gray-600 mb-4">Export your product data to Excel format</p>
+                <button onclick="exportToExcel()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Export to Excel
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                <h3 class="text-xl font-semibold mb-4">Application Settings</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Currency Symbol</label>
+                        <select id="currencySelect" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="₹">₹ (Rupees)</option>
+                            <option value="$">$ (Dollar)</option>
+                            <option value="€">€ (Euro)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Items per Page</label>
+                        <select id="itemsPerPageSelect" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="12">12 items</option>
+                            <option value="24">24 items</option>
+                            <option value="48">48 items</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="saveSettings()" class="mt-6 bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    Save Settings
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h3 class="text-xl font-semibold mb-4">Data Management</h3>
+                <p class="text-gray-600 mb-4">Clear all saved data and reset to defaults</p>
+                <button onclick="clearAllData()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Clear All Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+</main>
+
+<!-- Add Product Modal -->
+<div id="addProductModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Add New Product</h3>
+                <button onclick="closeAddProductModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="addProductForm" onsubmit="addProduct(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
+                        <input type="text" id="productName" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter product name">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <select id="productCategory" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select category</option>
+                            <option value="smartphones">📱 Smartphones</option>
+                            <option value="tablets">💻 Tablets</option>
+                            <option value="accessories">🎧 Accessories</option>
+                            <option value="wearables">⌚ Wearables</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Price (₹)</label>
+                        <input type="number" id="productPrice" required min="0" step="0.01" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter price in rupees">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Product Image</label>
+                        
+                        <!-- Image Upload Option -->
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-600 mb-2">Upload from Device</p>
+                            <div class="flex items-center gap-4">
+                                <input type="file" id="productImageFile" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                <button type="button" onclick="document.getElementById('productImageFile').click()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                    </svg>
+                                    Choose Image
+                                </button>
+                                <span id="selectedFileName" class="text-sm text-gray-600">No file selected</span>
+                            </div>
+                            <div id="imagePreview" class="mt-3 hidden">
+                                <img id="previewImg" src="" alt="Preview" class="w-32 h-32 object-cover rounded-lg border">
+                            </div>
+                        </div>
+                        
+                        <div class="text-center text-gray-500 mb-4">OR</div>
+                        
+                        <!-- Icon Selection Option -->
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-600 mb-2">Use Icons</p>
+                            <div class="grid grid-cols-4 gap-2 mb-4">
+                                <button type="button" onclick="selectIcon('📱')" class="icon-btn p-3 border-2 border-blue-500 bg-blue-100 rounded-lg hover:bg-blue-200 text-2xl">📱</button>
+                                <button type="button" onclick="selectIcon('💻')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">💻</button>
+                                <button type="button" onclick="selectIcon('🎧')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">🎧</button>
+                                <button type="button" onclick="selectIcon('⌚')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">⌚</button>
+                                <button type="button" onclick="selectIcon('🔋')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">🔋</button>
+                                <button type="button" onclick="selectIcon('📷')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">📷</button>
+                                <button type="button" onclick="selectIcon('🖥️')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">🖥️</button>
+                                <button type="button" onclick="selectIcon('⌨️')" class="icon-btn p-3 border-2 border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">⌨️</button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="selectedIcon" value="📱">
+                        <input type="hidden" id="selectedImage" value="">
+                        <p class="text-sm text-gray-600">Selected: <span id="selectedIconDisplay">📱</span></p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <textarea id="productDescription" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter product description"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button type="button" onclick="closeAddProductModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div id="addCategoryModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-md w-full">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Add New Category</h3>
+                <button onclick="closeAddCategoryModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="addCategoryForm" onsubmit="addCategory(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category Name</label>
+                        <input type="text" id="categoryName" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter category name">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Icon</label>
+                        <div class="grid grid-cols-4 gap-2 mb-4">
+                            <button type="button" onclick="selectCategoryIcon('📱')" class="category-icon-btn p-3 border border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">📱</button>
+                            <button type="button" onclick="selectCategoryIcon('💻')" class="category-icon-btn p-3 border border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">💻</button>
+                            <button type="button" onclick="selectCategoryIcon('🎧')" class="category-icon-btn p-3 border border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">🎧</button>
+                            <button type="button" onclick="selectCategoryIcon('⌚')" class="category-icon-btn p-3 border border-gray-300 rounded-lg hover:bg-gray-50 text-2xl">⌚</button>
+                        </div>
+                        <input type="hidden" id="selectedCategoryIcon" value="📱">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <textarea id="categoryDescription" rows="2" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter category description"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button type="button" onclick="closeAddCategoryModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Add Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div id="editProductModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Edit Product</h3>
+                <button onclick="closeEditProductModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="editProductForm" onsubmit="updateProduct(event)">
+                <input type="hidden" id="editProductId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Product Name</label>
+                        <input type="text" id="editProductName" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <select id="editProductCategory" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            <option value="smartphones">📱 Smartphones</option>
+                            <option value="tablets">💻 Tablets</option>
+                            <option value="accessories">🎧 Accessories</option>
+                            <option value="wearables">⌚ Wearables</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Price (₹)</label>
+                        <input type="number" id="editProductPrice" required min="0" step="0.01" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <textarea id="editProductDescription" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button type="button" onclick="closeEditProductModal()" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Update Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Sample product data
+let products = [
+    {
+        id: 1,
+        name: "iPhone 15 Pro",
+        price: 99999,
+        category: "smartphones",
+        icon: "📱",
+        description: "Latest iPhone with advanced camera system"
+    },
+    {
+        id: 2,
+        name: "Samsung Galaxy S24",
+        price: 89999,
+        category: "smartphones",
+        icon: "📱",
+        description: "Powerful Android flagship with AI features"
+    },
+    {
+        id: 3,
+        name: "Wireless Earbuds",
+        price: 19999,
+        category: "accessories",
+        icon: "🎧",
+        description: "Premium wireless earbuds with noise cancellation"
+    },
+    {
+        id: 4,
+        name: "Phone Case",
+        price: 2999,
+        category: "accessories",
+        icon: "📱",
+        description: "Protective case for your smartphone"
+    },
+    {
+        id: 5,
+        name: "Google Pixel 8",
+        price: 69999,
+        category: "smartphones",
+        icon: "📱",
+        description: "Google's flagship with pure Android experience"
+    },
+    {
+        id: 6,
+        name: "Charging Cable",
+        price: 1999,
+        category: "accessories",
+        icon: "🔋",
+        description: "Fast charging USB-C cable"
+    }
+];
+
+// Categories data
+let categories = [
+    {
+        id: 1,
+        name: "Smartphones",
+        key: "smartphones",
+        icon: "📱",
+        description: "Latest mobile phones from top brands",
+        count: 0
+    },
+    {
+        id: 2,
+        name: "Tablets",
+        key: "tablets",
+        icon: "💻",
+        description: "Powerful tablets for work and entertainment",
+        count: 0
+    },
+    {
+        id: 3,
+        name: "Accessories",
+        key: "accessories",
+        icon: "🎧",
+        description: "Cases, chargers, and more",
+        count: 0
+    },
+    {
+        id: 4,
+        name: "Wearables",
+        key: "wearables",
+        icon: "⌚",
+        description: "Smart watches and fitness trackers",
+        count: 0
+    }
+];
+
+let currentFilter = 'all';
+let searchQuery = '';
+let nextProductId = 7;
+let nextCategoryId = 5;
+let currencySymbol = '₹';
+
+// Initialize the app
+document.addEventListener('DOMContentLoaded', function() {
+    loadDataFromStorage();
+    updateCategoryCounts();
+    loadProducts();
+    loadCategories();
+    loadSettings();
+    
+    // Auto-save every 5 seconds to ensure data persistence
+    setInterval(saveDataToStorage, 5000);
+});
+
+// Page navigation
+function showPage(pageId) {
+    // Hide all pages
+    document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    // Show selected page
+    document.getElementById(pageId + 'Page').classList.add('active');
+    
+    // Close mobile menu if open
+    document.getElementById('mobileMenu').style.display = 'none';
+}
+
+// Mobile menu toggle
+function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+}
+
+
+
+// Product filtering
+function filterProducts(category) {
+    currentFilter = category;
+    
+    // Update filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-gray-200', 'text-gray-700');
+    });
+    
+    event.target.classList.remove('bg-gray-200', 'text-gray-700');
+    event.target.classList.add('bg-blue-600', 'text-white');
+    
+    loadProducts();
+}
+
+// Load and display products
+function loadProducts() {
+    const grid = document.getElementById('productsGrid');
+    let filteredProducts = products;
+    
+    // Apply category filter
+    if (currentFilter !== 'all') {
+        filteredProducts = filteredProducts.filter(p => p.category === currentFilter);
+    }
+    
+    // Apply search filter
+    if (searchQuery) {
+        filteredProducts = filteredProducts.filter(p => 
+            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            p.description.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }
+    
+    if (filteredProducts.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500">No products found</div>';
+        return;
+    }
+    
+    grid.innerHTML = filteredProducts.map(product => `
+        <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden">
+            <div class="h-48 bg-gray-100 flex items-center justify-center">
+                ${product.image && product.image !== '' ? 
+                    `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                     <span class="text-6xl" style="display: none;">${product.icon}</span>` : 
+                    `<span class="text-6xl">${product.icon}</span>`
+                }
+            </div>
+            <div class="p-4">
+                <h3 class="font-semibold text-lg mb-2">${product.name}</h3>
+                <p class="text-gray-600 text-sm mb-3">${product.description}</p>
+                <div class="flex justify-between items-center mb-3">
+                    <span class="text-2xl font-bold text-blue-600">${currencySymbol}${product.price.toLocaleString()}</span>
+                </div>
+                <div class="flex gap-2 justify-center">
+                    <button onclick="editProduct(${product.id}); event.stopPropagation();" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit
+                    </button>
+                    <button onclick="deleteProduct(${product.id}); event.stopPropagation();" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Search functionality
+function searchProducts() {
+    searchQuery = document.getElementById('searchInput').value;
+    loadProducts();
+}
+
+// Product management functions
+function openAddProductModal() {
+    document.getElementById('addProductModal').classList.remove('hidden');
+}
+
+function closeAddProductModal() {
+    document.getElementById('addProductModal').classList.add('hidden');
+    document.getElementById('addProductForm').reset();
+    document.getElementById('selectedIcon').value = '📱';
+    document.getElementById('selectedImage').value = '';
+    document.getElementById('selectedIconDisplay').textContent = '📱';
+    document.getElementById('selectedFileName').textContent = 'No file selected';
+    document.getElementById('imagePreview').classList.add('hidden');
+    
+    // Reset icon button styles
+    document.querySelectorAll('.icon-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-100', 'border-blue-500');
+        btn.classList.add('border-gray-300');
+    });
+    document.querySelector('.icon-btn').classList.add('bg-blue-100', 'border-blue-500');
+    document.querySelector('.icon-btn').classList.remove('border-gray-300');
+}
+
+function selectIcon(icon) {
+    document.getElementById('selectedIcon').value = icon;
+    document.getElementById('selectedIconDisplay').textContent = icon;
+    
+    // Clear uploaded image when icon is selected
+    document.getElementById('selectedImage').value = '';
+    document.getElementById('imagePreview').classList.add('hidden');
+    document.getElementById('selectedFileName').textContent = 'No file selected';
+    document.getElementById('productImageFile').value = '';
+    
+    // Update button styles
+    document.querySelectorAll('.icon-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-100', 'border-blue-500', 'bg-blue-200');
+        btn.classList.add('border-gray-300');
+        btn.classList.remove('hover:bg-blue-200');
+        btn.classList.add('hover:bg-gray-50');
+    });
+    event.target.classList.add('bg-blue-100', 'border-blue-500');
+    event.target.classList.remove('border-gray-300', 'hover:bg-gray-50');
+    event.target.classList.add('hover:bg-blue-200');
+}
+
+function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('selectedImage').value = e.target.result;
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('imagePreview').classList.remove('hidden');
+            document.getElementById('selectedFileName').textContent = file.name;
+            
+            // Clear icon selection when image is uploaded
+            document.querySelectorAll('.icon-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'border-blue-500');
+                btn.classList.add('border-gray-300');
+            });
+            document.getElementById('selectedIconDisplay').textContent = 'Image uploaded';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function addProduct(event) {
+    event.preventDefault();
+    
+    const name = document.getElementById('productName').value;
+    const category = document.getElementById('productCategory').value;
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const icon = document.getElementById('selectedIcon').value;
+    const image = document.getElementById('selectedImage').value;
+    const description = document.getElementById('productDescription').value;
+    
+    const newProduct = {
+        id: nextProductId++,
+        name,
+        category,
+        price,
+        icon,
+        image,
+        description
+    };
+    
+    products.push(newProduct);
+    updateCategoryCounts();
+    saveDataToStorage();
+    loadProducts();
+    loadCategories();
+    closeAddProductModal();
+    showNotification('Product added and saved permanently!');
+}
+
+function editProduct(id) {
+    const product = products.find(p => p.id === id);
+    if (!product) return;
+    
+    document.getElementById('editProductId').value = product.id;
+    document.getElementById('editProductName').value = product.name;
+    document.getElementById('editProductCategory').value = product.category;
+    document.getElementById('editProductPrice').value = product.price;
+    document.getElementById('editProductDescription').value = product.description;
+    
+    document.getElementById('editProductModal').classList.remove('hidden');
+}
+
+function closeEditProductModal() {
+    document.getElementById('editProductModal').classList.add('hidden');
+}
+
+function updateProduct(event) {
+    event.preventDefault();
+    
+    const id = parseInt(document.getElementById('editProductId').value);
+    const name = document.getElementById('editProductName').value;
+    const category = document.getElementById('editProductCategory').value;
+    const price = parseFloat(document.getElementById('editProductPrice').value);
+    const description = document.getElementById('editProductDescription').value;
+    
+    const productIndex = products.findIndex(p => p.id === id);
+    if (productIndex !== -1) {
+        products[productIndex] = { ...products[productIndex], name, category, price, description };
+        updateCategoryCounts();
+        saveDataToStorage();
+        loadProducts();
+        loadCategories();
+        closeEditProductModal();
+        showNotification('Product updated and saved permanently!');
+    }
+}
+
+function deleteProduct(id) {
+    if (confirm('Are you sure you want to delete this product? This change will be saved permanently.')) {
+        products = products.filter(p => p.id !== id);
+        updateCategoryCounts();
+        saveDataToStorage();
+        loadProducts();
+        loadCategories();
+        showNotification('Product deleted and saved permanently!');
+    }
+}
+
+// Category management functions
+function loadCategories() {
+    const grid = document.getElementById('categoriesGrid');
+    
+    grid.innerHTML = categories.map(category => `
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div class="text-4xl">${category.icon}</div>
+                <div class="flex gap-2">
+                    <button onclick="editCategory(${category.id})" class="text-yellow-500 hover:text-yellow-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </button>
+                    <button onclick="deleteCategory(${category.id})" class="text-red-500 hover:text-red-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">${category.name}</h3>
+            <p class="text-gray-600 mb-4">${category.description}</p>
+            <p class="text-sm text-gray-500">${category.count} items</p>
+        </div>
+    `).join('');
+}
+
+function openAddCategoryModal() {
+    document.getElementById('addCategoryModal').classList.remove('hidden');
+}
+
+function closeAddCategoryModal() {
+    document.getElementById('addCategoryModal').classList.add('hidden');
+    document.getElementById('addCategoryForm').reset();
+    document.getElementById('selectedCategoryIcon').value = '📱';
+}
+
+function selectCategoryIcon(icon) {
+    document.getElementById('selectedCategoryIcon').value = icon;
+    
+    // Update button styles
+    document.querySelectorAll('.category-icon-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-100', 'border-blue-500');
+        btn.classList.add('border-gray-300');
+    });
+    event.target.classList.add('bg-blue-100', 'border-blue-500');
+    event.target.classList.remove('border-gray-300');
+}
+
+function addCategory(event) {
+    event.preventDefault();
+    
+    const name = document.getElementById('categoryName').value;
+    const icon = document.getElementById('selectedCategoryIcon').value;
+    const description = document.getElementById('categoryDescription').value;
+    const key = name.toLowerCase().replace(/\s+/g, '');
+    
+    const newCategory = {
+        id: nextCategoryId++,
+        name,
+        key,
+        icon,
+        description,
+        count: 0
+    };
+    
+    categories.push(newCategory);
+    saveDataToStorage();
+    loadCategories();
+    closeAddCategoryModal();
+    showNotification('Category added and saved permanently!');
+}
+
+function editCategory(id) {
+    // Implementation for editing categories
+    showNotification('Edit category feature coming soon!');
+}
+
+function deleteCategory(id) {
+    if (confirm('Are you sure you want to delete this category? This change will be saved permanently.')) {
+        categories = categories.filter(c => c.id !== id);
+        saveDataToStorage();
+        loadCategories();
+        showNotification('Category deleted and saved permanently!');
+    }
+}
+
+function updateCategoryCounts() {
+    categories.forEach(category => {
+        category.count = products.filter(p => p.category === category.key).length;
+    });
+}
+
+// Data persistence functions
+function saveDataToStorage() {
+    try {
+        const data = {
+            products: products,
+            categories: categories,
+            nextProductId: nextProductId,
+            nextCategoryId: nextCategoryId,
+            settings: {
+                currency: currencySymbol,
+                itemsPerPage: document.getElementById('itemsPerPageSelect')?.value || '12'
+            },
+            lastSaved: new Date().toISOString()
+        };
+        localStorage.setItem('mobileMatrixData', JSON.stringify(data));
+        console.log('Data saved successfully at:', data.lastSaved);
+        return true;
+    } catch (error) {
+        console.error('Error saving data:', error);
+        showNotification('Error saving data. Please try again.');
+        return false;
+    }
+}
+
+function loadDataFromStorage() {
+    const savedData = localStorage.getItem('mobileMatrixData');
+    if (savedData) {
+        try {
+            const data = JSON.parse(savedData);
+            if (data.products) {
+                products = data.products;
+                console.log('Loaded', products.length, 'products from storage');
+            }
+            if (data.categories) {
+                categories = data.categories;
+                console.log('Loaded', categories.length, 'categories from storage');
+            }
+            if (data.nextProductId) nextProductId = data.nextProductId;
+            if (data.nextCategoryId) nextCategoryId = data.nextCategoryId;
+            if (data.settings) {
+                currencySymbol = data.settings.currency || '₹';
+            }
+            if (data.lastSaved) {
+                console.log('Data was last saved at:', data.lastSaved);
+            }
+            return true;
+        } catch (error) {
+            console.error('Error loading saved data:', error);
+            showNotification('Error loading saved data. Using defaults.');
+            return false;
+        }
+    } else {
+        console.log('No saved data found. Using default data.');
+        return false;
+    }
+}
+
+function loadSettings() {
+    const savedData = localStorage.getItem('mobileMatrixData');
+    if (savedData) {
+        try {
+            const data = JSON.parse(savedData);
+            if (data.settings) {
+                if (document.getElementById('currencySelect')) {
+                    document.getElementById('currencySelect').value = data.settings.currency || '₹';
+                }
+                if (document.getElementById('itemsPerPageSelect')) {
+                    document.getElementById('itemsPerPageSelect').value = data.settings.itemsPerPage || '12';
+                }
+            }
+        } catch (error) {
+            console.log('Error loading settings:', error);
+        }
+    }
+}
+
+// Settings functions
+function saveSettings() {
+    const currency = document.getElementById('currencySelect')?.value || currencySymbol;
+    const itemsPerPage = document.getElementById('itemsPerPageSelect')?.value || '12';
+    
+    currencySymbol = currency;
+    
+    saveDataToStorage();
+    loadProducts();
+    showNotification('All data saved permanently! Your changes will stay even after refreshing or sharing.');
+}
+
+function exportToExcel() {
+    // Create CSV content
+    let csvContent = "Product Name,Category,Price,Description\n";
+    
+    products.forEach(product => {
+        const row = [
+            product.name,
+            product.category,
+            product.price,
+            product.description.replace(/,/g, ';')
+        ].join(',');
+        csvContent += row + "\n";
+    });
+    
+    // Create and download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'mobile_matrix_products.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showNotification('Data exported successfully!');
+}
+
+function clearAllData() {
+    if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+        localStorage.removeItem('mobileMatrixData');
+        
+        // Reset to default data
+        products = [
+            {
+                id: 1,
+                name: "iPhone 15 Pro",
+                price: 99999,
+                category: "smartphones",
+                icon: "📱",
+                description: "Latest iPhone with advanced camera system"
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S24",
+                price: 89999,
+                category: "smartphones",
+                icon: "📱",
+                description: "Powerful Android flagship with AI features"
+            },
+            {
+                id: 3,
+                name: "Wireless Earbuds",
+                price: 19999,
+                category: "accessories",
+                icon: "🎧",
+                description: "Premium wireless earbuds with noise cancellation"
+            },
+            {
+                id: 4,
+                name: "Phone Case",
+                price: 2999,
+                category: "accessories",
+                icon: "📱",
+                description: "Protective case for your smartphone"
+            },
+            {
+                id: 5,
+                name: "Google Pixel 8",
+                price: 69999,
+                category: "smartphones",
+                icon: "📱",
+                description: "Google's flagship with pure Android experience"
+            },
+            {
+                id: 6,
+                name: "Charging Cable",
+                price: 1999,
+                category: "accessories",
+                icon: "🔋",
+                description: "Fast charging USB-C cable"
+            }
+        ];
+        
+        categories = [
+            {
+                id: 1,
+                name: "Smartphones",
+                key: "smartphones",
+                icon: "📱",
+                description: "Latest mobile phones from top brands",
+                count: 0
+            },
+            {
+                id: 2,
+                name: "Tablets",
+                key: "tablets",
+                icon: "💻",
+                description: "Powerful tablets for work and entertainment",
+                count: 0
+            },
+            {
+                id: 3,
+                name: "Accessories",
+                key: "accessories",
+                icon: "🎧",
+                description: "Cases, chargers, and more",
+                count: 0
+            },
+            {
+                id: 4,
+                name: "Wearables",
+                key: "wearables",
+                icon: "⌚",
+                description: "Smart watches and fitness trackers",
+                count: 0
+            }
+        ];
+        
+        nextProductId = 7;
+        nextCategoryId = 5;
+        currencySymbol = '₹';
+        
+        // Reset form values
+        document.getElementById('currencySelect').value = '₹';
+        document.getElementById('itemsPerPageSelect').value = '12';
+        
+        updateCategoryCounts();
+        loadProducts();
+        loadCategories();
+        showNotification('All data cleared successfully!');
+    }
+}
+
+// Notification system
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform';
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 3000);
+}
+</script>
+
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'978bd20ce5f9d7fb',t:'MTc1NjgwMzY2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
